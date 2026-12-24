@@ -4,7 +4,7 @@ A full-stack support tool where an LLM agent works customer tickets. It looks up
 
 - **Frontend:** React + TypeScript (Vite). A ticket inbox, the agent's step-by-step trace, and approve/edit/reject controls.
 - **Backend:** FastAPI REST API, SQLAlchemy, PostgreSQL.
-- **Agent:** Claude (`claude-opus-5-6`) running a tool-use loop on the Messages API.
+- **Agent:** Claude Haiku 5.5 (`claude-haiku-5-5`, `high` effort) running a tool-use loop on the Messages API. It costs well under a cent per ticket. Set `ANTHROPIC_MODEL` to use a larger model.
 - **ML:** a pretrained churn-prediction model served from a SageMaker endpoint, which the agent calls as a tool.
 - **Infra:** Terraform for ECS Fargate, RDS, Lambda, API Gateway, S3, CloudFront, IAM, CloudWatch and Secrets Manager.
 - **CI/CD:** GitHub Actions. On every push it runs pytest (against Postgres), lint, the frontend build and `terraform validate`. On `main` it deploys to ECS and S3 through OIDC.
@@ -40,7 +40,8 @@ Other safeguards:
 - Customer text is fenced off as data, not instructions.
 - The loop only runs tools when `stop_reason == "tool_use"`.
 - A step limit caps each run.
-- If the model declines a request, the API re-runs it on a fallback model (`fallbacks: "default"`).
+- If the model declines a request (`stop_reason: "refusal"`), the run stops without running any tool calls and is marked failed.
+- The system prompt tells the agent to keep to store policy even when a customer argues or claims an exception was approved.
 
 ## Run locally
 

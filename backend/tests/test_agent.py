@@ -70,13 +70,13 @@ def test_agent_looks_up_orders_and_queues_actions_for_approval(db):
     assert json.loads(results[0]["content"])["orders"][0]["item"] == "Coffee grinder"
 
 
-def test_request_uses_configured_model_effort_and_fallbacks(db):
+def test_request_uses_configured_model_and_effort(db):
     fake = FakeClaude([response([text("done")], "end_turn")])
     run_agent(db, _maya_ticket(db), client=fake)
     req = fake.requests[0]
-    assert req["model"] == "claude-opus-5-6"
-    assert req["output_config"] == {"effort": "medium"}
-    assert req["fallbacks"] == "default"
+    assert req["model"] == "claude-haiku-5-5"
+    assert req["output_config"] == {"effort": "high"}
+    assert "fallbacks" not in req  # Haiku 5.5 has no server-side fallback
     assert all(t["strict"] for t in req["tools"])
 
 
@@ -139,7 +139,6 @@ def test_step_limit(db, monkeypatch):
 def test_api_error_marks_run_failed(db):
     class Boom:
         def __init__(self):
-            self.beta = self
             self.messages = self
 
         def create(self, **_):

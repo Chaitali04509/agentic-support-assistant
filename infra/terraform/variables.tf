@@ -21,7 +21,7 @@ variable "image_tag" {
 
 variable "anthropic_model" {
   type    = string
-  default = "claude-opus-5-6"
+  default = "claude-haiku-5-5"
 }
 
 variable "sagemaker_endpoint_name" {

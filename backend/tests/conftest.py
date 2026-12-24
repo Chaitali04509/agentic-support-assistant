@@ -57,7 +57,7 @@ class FakeClaude:
     def __init__(self, responses):
         self._responses = list(responses)
         self.requests = []
-        self.beta = SimpleNamespace(messages=SimpleNamespace(create=self._create))
+        self.messages = SimpleNamespace(create=self._create)
 
     def _create(self, **kwargs):
         # Copy the list: the runner appends to it after this call returns.

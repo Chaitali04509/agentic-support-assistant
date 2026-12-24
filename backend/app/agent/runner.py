@@ -20,8 +20,6 @@ from .tools import TOOLS, ToolContext, run_tool
 
 log = logging.getLogger(__name__)
 
-FALLBACK_BETA = "server-side-fallback-2026-07-01"
-
 _client: anthropic.Anthropic | None = None
 
 
@@ -34,16 +32,15 @@ def get_client() -> anthropic.Anthropic:
 
 def _create(client: Any, messages: list) -> Any:
     s = get_settings()
-    return client.beta.messages.create(
+    # Thinking is adaptive by default on this model; effort sets how much it thinks.
+    # Haiku 5.5 has no server-side refusal fallback, so a "refusal" stop is handled in the loop.
+    return client.messages.create(
         model=s.anthropic_model,
         max_tokens=16000,
         system=SYSTEM_PROMPT,
         tools=TOOLS,
         messages=messages,
         output_config={"effort": s.agent_effort},
-        # If a safety classifier declines, the API re-runs the request on a fallback model.
-        betas=[FALLBACK_BETA],
-        fallbacks="default",
     )
 
 

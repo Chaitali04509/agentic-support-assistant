@@ -9,8 +9,8 @@ class Settings(BaseSettings):
     database_url: str = "postgresql+psycopg://support:support@localhost:5432/support"
 
     # Claude
-    anthropic_model: str = "claude-opus-5-6"
-    agent_effort: str = "medium"
+    anthropic_model: str = "claude-haiku-5-5"
+    agent_effort: str = "high"
     agent_max_steps: int = 8
 
     # Churn model hosted on SageMaker. When unset, a local heuristic is used.
